@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numbers Section</title>
+    <style>
+        /* Base Styling - White Minimalist Theme */
+        body {
+            background-color: #ffffff;
+            color: #111111;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 
+           AGGRESSIVE HEIGHT FIX:
+           Forces this container and its parent iframe/wrapper environment to expand.
+           Setting position: relative and display: block on mobile prevents height collapses.
+        */
+        .numbers-container {
+            width: 100%;
+            height: auto !important;       
+            min-height: min-content !important;
+            max-height: none !important;   
+            overflow: visible !important;  
+            box-sizing: border-box;
+            padding: 60px 0; 
+            display: flex;
+            position: relative !important;
+        }
+
+        .sidebar {
+            width: 20%;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #111111;
+            font-weight: 600;
+            padding-top: 20px;
+        }
+
+        .content-section {
+            width: 80%;
+            height: auto !important;
+            max-height: none !important;
+            overflow: visible !important;
+            display: block !important;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: flex-start;
+            border-top: 1px solid #e0e0e0;
+            padding: 50px 0;
+            transition: opacity 0.3s ease;
+            height: auto !important;
+            overflow: visible !important;
+        }
+
+        .stat-row:hover .stat-text-box {
+            color: #000000;
+        }
+
+        .stat-number-box {
+            width: 25%;
+            font-size: 80px; 
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .stat-text-box {
+            width: 75%;
+            font-size: 18px; 
+            line-height: 1.6;
+            color: #444444;
+            transition: color 0.2s ease;
+        }
+
+        .stat-row:last-child {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        /* Fluid layout responsive breakdown */
+        @media (max-width: 992px) {
+            /* 
+               We switch from flex to block layout on mobile. 
+               Block layouts naturally grow infinitely downward to prevent height issues.
+            */
+            .numbers-container {
+                display: block !important;
+                padding: 40px 0;
+                height: auto !important;
+                min-height: 100% !important;
+                overflow: visible !important;
+            }
+            .sidebar {
+                width: 100%;
+                margin-bottom: 30px;
+                padding-top: 0;
+                display: block !important;
+            }
+            .content-section {
+                width: 100% !important;
+                display: block !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .stat-row {
+                display: block !important; /* Changes rows from flex to stack cleanly */
+                padding: 35px 0;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .stat-number-box {
+                width: 100% !important;
+                margin-bottom: 10px;
+                font-size: 64px;
+                display: block !important;
+            }
+            .stat-text-box {
+                width: 100% !important;
+                font-size: 16px;
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="numbers-container">
+    <div class="sidebar">Numbers</div>
+    
+    <div class="content-section">
+        <!-- Row 1 -->
+        <div class="stat-row">
+            <div class="stat-number-box">
+                <span class="count-up" data-target="330">0</span>
+            </div>
+            <div class="stat-text-box">
+                330 projects completed, spanning countless industries — every one a fresh challenge tackled with bold ideas.
+            </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="stat-row">
+            <div class="stat-number-box">
+                <span class="count-up" data-target="9">0</span>
+            </div>
+            <div class="stat-text-box">
+                9 years in business since 2017, driven by curiosity and a love for meaningful design work.
+            </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="stat-row">
+            <div class="stat-number-box">
+                <span class="count-up" data-target="1">0</span>
+            </div>
+            <div class="stat-text-box">
+                Honoured to announce our Supergulp packaging design is being featured at the FBIF2026 Global Creative Packaging Exhibition in Hangzhou.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const animationDuration = 1800; 
+
+        const countUp = (element) => {
+            const target = parseInt(element.getAttribute("data-target"), 10);
+            const start = 0;
+            const startTime = performance.now();
+
+            const updateNumber = (currentTime) => {
+                const elapsedTime = currentTime - startTime;
+                if (elapsedTime < animationDuration) {
+                    const progress = elapsedTime / animationDuration;
+                    const easeOutQuad = progress * (2 - progress);
+                    const currentValue = Math.floor(easeOutQuad * (target - start) + start);
+                    
+                    element.textContent = currentValue;
+                    requestAnimationFrame(updateNumber);
+                } else {
+                    element.textContent = target;
+                }
+            };
+
+            requestAnimationFrame(updateNumber);
+        };
+
+        const observerOptions = {
+            root: null,
+            threshold: 0.01 // Start even sooner if layout shifts delay view tracking
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    countUp(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll(".count-up").forEach(num => {
+            observer.observe(num);
+        });
+    });
+</script>
+
+</body>
+</html>
